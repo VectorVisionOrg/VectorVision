@@ -8,6 +8,11 @@ find_package(ZLIB REQUIRED)
 find_package(PNG REQUIRED)
 find_package(JPEG REQUIRED)
 
+add_library(stpx_format src/stpx_format.cpp)
+target_include_directories(stpx_format PUBLIC include)
+add_executable(stpx_tests tests/test_stpx.cpp)
+target_link_libraries(stpx_tests PRIVATE stpx_format)
+
 add_library(svgv_format src/svgv_format.cpp)
 target_include_directories(svgv_format PUBLIC include)
 target_link_libraries(svgv_format PUBLIC ZLIB::ZLIB)
@@ -20,9 +25,10 @@ target_link_libraries(svgv_bench PRIVATE svgv_format PNG::PNG JPEG::JPEG ZLIB::Z
 
 enable_testing()
 add_test(NAME codec_roundtrip_and_corruption COMMAND svgv_tests)
+add_test(NAME stpx_signature COMMAND stpx_tests)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target svgv_format svgv_tests svgv_bench)
+  foreach(target stpx_format stpx_tests svgv_format svgv_tests svgv_bench)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
   endforeach()
 endif()
